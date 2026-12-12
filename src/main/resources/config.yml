@@ -1,0 +1,42 @@
+# Maximum size of one build on any axis (blocks). Bigger = more lag when scanning/pasting.
+max-size: 48
+
+scan:
+  # Blocks read per tick while scanning a selection
+  blocks-per-tick: 20000
+
+paste:
+  # Blocks placed per tick (layer by layer)
+  blocks-per-tick: 400
+  # Fire test break events at the paste area so protection plugins can refuse it
+  protection-check: true
+  # Place redstone parts again with block updates at the end, so farms start correctly
+  refresh-redstone: true
+
+shop:
+  min-price: 1
+  max-price: 100000000
+  # Percent of each sale kept by the server (0 = seller gets everything)
+  tax-percent: 0
+  # true = a listing can be bought by many players, false = removed after one sale
+  unlimited-sales: true
+
+preview:
+  # World used for previews. Create it with Multiverse (empty/void world) or
+  # leave it missing and Buildify creates a void world with this name.
+  world: buildify_preview
+  # Y level of the white platform
+  platform-y: 100
+  # Platform size around the build (minimum 12)
+  platform-margin: 12
+  # Extra distance (beyond the build size) before a previewing player is sent back
+  max-distance: 40
+  # Let mobs spawn in the preview world (needed to test mob farms). Only applies when
+  # Buildify creates the world itself; for a Multiverse world set it there.
+  allow-mob-spawning: true
+  # Blocks cleared per tick when cleaning up a preview
+  clear-blocks-per-tick: 20000
+
+measure:
+  # How long a farm measurement runs (minutes, minimum 1)
+  minutes: 10

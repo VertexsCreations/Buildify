@@ -1,0 +1,28 @@
+name: Buildify
+version: '${version}'
+main: dev.buildify.BuildifyPlugin
+api-version: '1.21'
+description: Sell, preview and paste player builds as blueprints.
+softdepend: [Vault, Multiverse-Core, WorldGuard]
+commands:
+  buildify:
+    description: Buildify main command
+    usage: /buildify <tool|sell|shop|buy|exit|cancel|measure|admin>
+    aliases: [bfy]
+permissions:
+  buildify.use:
+    default: true
+  buildify.tool:
+    default: true
+  buildify.sell:
+    default: true
+  buildify.shop:
+    default: true
+  buildify.buy:
+    default: true
+  buildify.preview:
+    default: true
+  buildify.measure:
+    default: true
+  buildify.admin:
+    default: op
