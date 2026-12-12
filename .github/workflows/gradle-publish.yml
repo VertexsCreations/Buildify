@@ -1,4 +1,4 @@
-name: Gradle Package
+name: Build Buildify JAR
 
 on:
   release:
@@ -8,9 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
 
     steps:
       - name: Checkout repository
@@ -32,11 +29,11 @@ jobs:
           fi
           chmod +x ./gradlew
 
-      - name: Build with Gradle
+      - name: Build JAR
         run: ./gradlew build
 
-      - name: Publish to GitHub Packages
-        run: ./gradlew publish
-        env:
-          USERNAME: ${{ github.actor }}
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Buildify-jar
+          path: build/libs/*.jar
