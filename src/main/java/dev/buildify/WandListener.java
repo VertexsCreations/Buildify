@@ -16,7 +16,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerSwapHandItemEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -123,7 +123,7 @@ public final class WandListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH)
-    public void onSwapHands(PlayerSwapHandItemEvent e) {
+    public void onSwapHands(PlayerSwapHandItemsEvent e) {
         if (wand(e.getMainHandItem()) || wand(e.getOffHandItem())) e.setCancelled(true);
     }
 
