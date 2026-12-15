@@ -22,11 +22,14 @@ public final class ListingGui extends BaseGui {
     public ListingGui(BuildifyPlugin plugin, Listing listing, Player viewer) {
         this.plugin = plugin;
         this.listing = listing;
-        this.canRemove = viewer.getUniqueId().equals(listing.seller()) || viewer.hasPermission("buildify.admin");
+        this.canRemove = (viewer.getUniqueId().equals(listing.seller()) && viewer.hasPermission("buildify.edit.own"))
+                || viewer.hasPermission("buildify.admin.remove");
         this.inv = Bukkit.createInventory(this, 27, Component.text(listing.name()));
 
         List<Component> lore = new ArrayList<>();
         lore.add(Msg.item("Seller: " + listing.sellerName(), NamedTextColor.GRAY));
+        lore.add(Msg.item("Category: " + Categories.display(listing.category()), NamedTextColor.GRAY));
+        if (canRemove) lore.add(Msg.item("ID: " + listing.id(), NamedTextColor.DARK_GRAY));
         lore.add(Msg.item("Size: " + listing.sx() + " x " + listing.sy() + " x " + listing.sz(), NamedTextColor.GRAY));
         lore.add(Msg.item("Price: " + plugin.money(listing.price()), NamedTextColor.GOLD));
         List<String> farm = RateManager.describe(listing.rates(), 6);
@@ -48,7 +51,7 @@ public final class ListingGui extends BaseGui {
                 lore.add(Msg.item(" " + e.getValue() + "x " + Msg.pretty(e.getKey()), NamedTextColor.DARK_AQUA));
             }
         }
-        inv.setItem(4, Items.make(Material.PAPER, Msg.item(listing.name(), NamedTextColor.WHITE), lore));
+        inv.setItem(4, Items.make(listing.icon(), Msg.item(listing.name(), NamedTextColor.WHITE), lore));
         inv.setItem(CANCEL, Items.make(Material.RED_CONCRETE, Msg.item("Cancel", NamedTextColor.RED), null));
         inv.setItem(BUY, Items.make(Material.LIME_CONCRETE, Msg.item("Buy", NamedTextColor.GREEN),
                 List.of(Msg.item("Price: " + plugin.money(listing.price()), NamedTextColor.GOLD),

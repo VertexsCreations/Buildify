@@ -42,7 +42,8 @@ public final class ShopManager {
                 listings.put(id, new Listing(id, s.getString("name", "Build"),
                         UUID.fromString(s.getString("seller", "")), s.getString("seller-name", "?"),
                         s.getDouble("price"), size.get(0), size.get(1), size.get(2), s.getLong("created"),
-                        readRates(s.getConfigurationSection("rates"))));
+                        readRates(s.getConfigurationSection("rates")),
+                        Material.matchMaterial(s.getString("icon", "PAPER")), s.getString("category", "other")));
             } catch (Exception ex) {
                 plugin.getLogger().warning("Skipping broken listing " + id);
             }
@@ -69,6 +70,8 @@ public final class ShopManager {
             y.set(p + "price", l.price());
             y.set(p + "size", List.of(l.sx(), l.sy(), l.sz()));
             y.set(p + "created", l.created());
+            y.set(p + "icon", l.icon().name());
+            y.set(p + "category", l.category());
             for (Map.Entry<Material, Integer> r : l.rates().entrySet()) {
                 y.set(p + "rates." + r.getKey().name(), r.getValue());
             }
@@ -81,6 +84,12 @@ public final class ShopManager {
     }
 
     public void add(Listing l) {
+        listings.put(l.id(), l);
+        save();
+    }
+
+    /** Replaces a listing with the same id (after editing its icon or category). */
+    public void update(Listing l) {
         listings.put(l.id(), l);
         save();
     }

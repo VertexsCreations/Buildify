@@ -3,26 +3,81 @@ version: '${version}'
 main: dev.buildify.BuildifyPlugin
 api-version: '1.21'
 description: Sell, preview and paste player builds as blueprints.
-softdepend: [Vault, Multiverse-Core, WorldGuard]
+softdepend: [Vault, Multiverse-Core, WorldGuard, LuckPerms]
 commands:
   buildify:
     description: Buildify main command
-    usage: /buildify <tool|sell|shop|buy|exit|cancel|measure|admin>
+    usage: /buildify <tool|sell|shop|buy|exit|cancel|icon|category|measure|admin>
     aliases: [bfy]
+    permission: buildify.use
+    permission-message: You don't have permission to use Buildify.
 permissions:
-  buildify.use:
+  buildify.*:
+    description: Everything in Buildify
+    default: false
+    children:
+      buildify.player: true
+      buildify.admin: true
+  # Normal player features. Granted to everyone by default.
+  # Take away single nodes with LuckPerms, or deny buildify.player and give nodes back one by one.
+  buildify.player:
+    description: All normal player features
     default: true
-  buildify.tool:
-    default: true
-  buildify.sell:
-    default: true
-  buildify.shop:
-    default: true
-  buildify.buy:
-    default: true
-  buildify.preview:
-    default: true
-  buildify.measure:
-    default: true
+    children:
+      buildify.use: true
+      buildify.tool: true
+      buildify.sell: true
+      buildify.edit.own: true
+      buildify.shop: true
+      buildify.buy: true
+      buildify.preview: true
+      buildify.measure: true
+      buildify.paste: true
+  # Moderation. Operators only by default.
   buildify.admin:
+    description: All admin features
     default: op
+    children:
+      buildify.admin.reload: true
+      buildify.admin.remove: true
+      buildify.edit.others: true
+      buildify.bypass.preview-commands: true
+  buildify.use:
+    description: Use the /buildify command (help, exit, cancel)
+    default: false
+  buildify.tool:
+    description: /buildify tool (get the selection wand)
+    default: false
+  buildify.sell:
+    description: /buildify sell (list a build in the shop)
+    default: false
+  buildify.edit.own:
+    description: /buildify icon and /buildify category on your own listings, and remove them
+    default: false
+  buildify.shop:
+    description: /buildify shop (browse the shop)
+    default: false
+  buildify.buy:
+    description: Buy builds (shop button and /buildify buy)
+    default: false
+  buildify.preview:
+    description: Preview builds before buying
+    default: false
+  buildify.measure:
+    description: /buildify measure (test a farm's items per hour)
+    default: false
+  buildify.paste:
+    description: Use blueprint items (materials screen and building)
+    default: false
+  buildify.admin.reload:
+    description: /buildify admin reload
+    default: false
+  buildify.admin.remove:
+    description: /buildify admin remove, and the Remove button on any listing
+    default: false
+  buildify.edit.others:
+    description: Change the icon or category of other players' listings
+    default: false
+  buildify.bypass.preview-commands:
+    description: Use other commands while in a preview
+    default: false

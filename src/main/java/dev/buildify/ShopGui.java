@@ -16,12 +16,21 @@ public final class ShopGui extends BaseGui {
     private final BuildifyPlugin plugin;
     private final List<Listing> list;
     private final int page;
+    private final String category;
 
-    public ShopGui(BuildifyPlugin plugin, int page) {
+    /** category = null shows every build. */
+    public ShopGui(BuildifyPlugin plugin, int page, String category) {
         this.plugin = plugin;
-        this.list = plugin.shop().all();
+        this.category = category;
+        List<Listing> all = plugin.shop().all();
+        if (category == null) {
+            this.list = all;
+        } else {
+            this.list = all.stream().filter(l -> l.category().equals(category)).toList();
+        }
         this.page = Math.max(0, page);
-        this.inv = Bukkit.createInventory(this, 54, Component.text("Buildify Shop"));
+        String title = category == null ? "Buildify Shop: all builds" : "Buildify Shop: " + Categories.display(category);
+        this.inv = Bukkit.createInventory(this, 54, Component.text(title));
         render();
     }
 
@@ -32,6 +41,7 @@ public final class ShopGui extends BaseGui {
             Listing l = list.get(idx);
             List<Component> lore = new ArrayList<>();
             lore.add(Msg.item("Seller: " + l.sellerName(), NamedTextColor.GRAY));
+            lore.add(Msg.item("Category: " + Categories.display(l.category()), NamedTextColor.GRAY));
             lore.add(Msg.item("Size: " + l.sx() + " x " + l.sy() + " x " + l.sz(), NamedTextColor.GRAY));
             lore.add(Msg.item("Price: " + plugin.money(l.price()), NamedTextColor.GOLD));
             List<String> farm = RateManager.describe(l.rates(), 3);
@@ -40,10 +50,10 @@ public final class ShopGui extends BaseGui {
                 for (String f : farm) lore.add(Msg.item(" " + f, NamedTextColor.DARK_GREEN));
             }
             lore.add(Msg.item("Click to view", NamedTextColor.YELLOW));
-            inv.setItem(i, Items.make(Material.PAPER, Msg.item(l.name(), NamedTextColor.WHITE), lore));
+            inv.setItem(i, Items.make(l.icon(), Msg.item(l.name(), NamedTextColor.WHITE), lore));
         }
         if (list.isEmpty()) {
-            inv.setItem(22, Items.make(Material.BARRIER, Msg.item("No builds for sale yet", NamedTextColor.RED),
+            inv.setItem(22, Items.make(Material.BARRIER, Msg.item("No builds here yet", NamedTextColor.RED),
                     List.of(Msg.item("Use /buildify tool then /buildify sell", NamedTextColor.GRAY))));
         }
         for (int i = 45; i < 54; i++) inv.setItem(i, Items.filler());
@@ -51,6 +61,7 @@ public final class ShopGui extends BaseGui {
         if ((page + 1) * PER_PAGE < list.size()) {
             inv.setItem(53, Items.make(Material.ARROW, Msg.item("Next page", NamedTextColor.YELLOW), null));
         }
+        inv.setItem(47, Items.make(Material.COMPASS, Msg.item("Categories", NamedTextColor.AQUA), null));
         inv.setItem(49, Items.make(Material.BARRIER, Msg.item("Close", NamedTextColor.RED), null));
     }
 
@@ -61,9 +72,11 @@ public final class ShopGui extends BaseGui {
             int idx = page * PER_PAGE + slot;
             if (idx < list.size()) new ListingGui(plugin, list.get(idx), p).open(p);
         } else if (slot == 45 && page > 0) {
-            new ShopGui(plugin, page - 1).open(p);
+            new ShopGui(plugin, page - 1, category).open(p);
         } else if (slot == 53 && (page + 1) * PER_PAGE < list.size()) {
-            new ShopGui(plugin, page + 1).open(p);
+            new ShopGui(plugin, page + 1, category).open(p);
+        } else if (slot == 47) {
+            new CategoryGui(plugin).open(p);
         } else if (slot == 49) {
             p.closeInventory();
         }

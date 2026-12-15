@@ -11,12 +11,12 @@ don't want to build. Players sell their builds as blueprints, buyers preview the
 ## How it works
 
 1. `/buildify tool` gives the wand. Left click = corner 1, right click = corner 2.
-   A particle box shows the area. When the second corner is set the tool breaks
+   A Create-style outline box (block displays) shows the area, with its size on top. When the second corner is set the tool breaks
    (with the item-break sound).
 2. *(Optional, for farms)* `/buildify measure start` while looking at the container where
    the farm's items end up. After the test time (10 min by default, `/buildify measure stop`
    ends it early, minimum 1 min) Buildify works out items per hour.
-3. `/buildify sell <price> [name]` scans the selection, saves it and lists it in the shop.
+3. `/buildify sell <price> <category> [name]` scans the selection, saves it and lists it in the shop.
    The latest measured rates are attached to the listing.
 4. `/buildify shop` opens the shop. Clicking a build shows **Cancel / Buy / Preview**.
    Buying works without previewing. Farm listings show "Produces (seller-tested)" with
@@ -30,7 +30,7 @@ don't want to build. Players sell their builds as blueprints, buyers preview the
    On exit, the real inventory, XP, gamemode and location come back. Anything picked up in
    the preview is wiped. All of this is saved to disk first, so a crash can't lose items.
 6. **Buying** gives a one-use **blueprint** (paper item).
-   - Hold it and look at the ground: a particle box shows where the build will go
+   - Hold it and look at the ground: an outline box shows where the build will go
      (green = free space, red = blocks in the way, with a message in the action bar).
    - **Shift + right click**: materials screen (red/green checklist). Left click a material
      to deposit it from your inventory, right click to take a stack back, or use
@@ -66,6 +66,10 @@ need a small fix (API names I could not check against 1.21.11):
 - `Block#isReplaceable` in `PasteManager`
 - Anything about `Sound` or `Particle` names (I used string sound ids and `Particle.DUST`)
 
+### Updating from 0.1.0
+Old listings keep working (paper icon, "other" category). Delete `plugins/Buildify/config.yml`
+to get the new options; without it the default categories are used anyway.
+
 ## Install
 
 - Paper 1.21.11
@@ -75,24 +79,55 @@ need a small fix (API names I could not check against 1.21.11):
   Mobs are allowed to spawn there by default so mob farms can be tested
   (`preview.allow-mob-spawning`).
 
-## Commands and permissions
+## Commands and permissions (LuckPerms ready)
 
-| Command | Permission | Default |
-|---|---|---|
-| `/buildify tool` | `buildify.tool` | everyone |
-| `/buildify sell <price> [name]` | `buildify.sell` | everyone |
-| `/buildify measure start\|stop\|cancel\|clear` | `buildify.measure` | everyone |
-| `/buildify shop` | `buildify.shop` | everyone |
-| (buying) | `buildify.buy` | everyone |
-| (previewing) | `buildify.preview` | everyone |
-| `/buildify exit`, `/buildify buy` (during a preview) | | everyone |
-| `/buildify cancel` | | everyone |
-| `/buildify admin reload`, `admin remove <id>` | `buildify.admin` | op |
+Every command has its own permission node, so you can control them with LuckPerms
+(or any permission plugin).
+
+| Command | Permission |
+|---|---|
+| `/buildify` (help), `exit`, `cancel` | `buildify.use` |
+| `/buildify tool` | `buildify.tool` |
+| `/buildify sell <price> <category> [name]` | `buildify.sell` |
+| `/buildify icon <id>`, `/buildify category <id> <category>` (own listings), Remove button on own listings | `buildify.edit.own` |
+| `/buildify shop` | `buildify.shop` |
+| Buying (shop button, `/buildify buy`) | `buildify.buy` |
+| Previewing | `buildify.preview` |
+| `/buildify measure ...` | `buildify.measure` |
+| Using blueprint items (materials screen, building) | `buildify.paste` |
+| `/buildify admin reload` | `buildify.admin.reload` |
+| `/buildify admin remove <id>`, Remove button on any listing | `buildify.admin.remove` |
+| Edit other players' listings | `buildify.edit.others` |
+| Use other commands while previewing | `buildify.bypass.preview-commands` |
+
+**Groups of nodes**
+- `buildify.player`: all normal player nodes. **Granted to everyone by default.**
+- `buildify.admin`: all admin nodes. Operators only by default.
+- `buildify.*`: everything.
+
+**LuckPerms examples**
+```
+# nobody can sell by default, only the "builder" group can
+/lp group default permission set buildify.sell false
+/lp group builder permission set buildify.sell true
+
+# opt-in setup: take everything away, then give back what you want
+/lp group default permission set buildify.player false
+/lp group default permission set buildify.use true
+/lp group default permission set buildify.shop true
+/lp group default permission set buildify.buy true
+/lp group default permission set buildify.preview true
+
+# moderators
+/lp group mod permission set buildify.admin true
+```
+Keep LuckPerms' `apply-bukkit-child-permissions` on (it is by default) so the group nodes work.
 
 ## Config
 
 See `src/main/resources/config.yml`: max build size, blocks per tick, tax percent,
-unlimited sales on/off, preview world and distances, measurement time.
+unlimited sales on/off, preview world and distances, measurement time, categories,
+outline look (`outline.fill`, `outline.thickness`).
 
 ## Decisions I made for you (change them if you disagree)
 

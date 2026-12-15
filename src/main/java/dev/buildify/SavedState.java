@@ -25,9 +25,12 @@ public final class SavedState {
     private final int level;
     private final float exp;
     private final boolean invulnerable;
+    private final boolean allowFlight;
+    private final boolean flying;
 
     private SavedState(GameMode mode, Location back, ItemStack[] storage, ItemStack[] armor, ItemStack[] extra,
-                       int level, float exp, boolean invulnerable) {
+                       int level, float exp, boolean invulnerable,
+                       boolean allowFlight, boolean flying) {
         this.mode = mode;
         this.back = back;
         this.storage = storage;
@@ -36,13 +39,15 @@ public final class SavedState {
         this.level = level;
         this.exp = exp;
         this.invulnerable = invulnerable;
+        this.allowFlight = allowFlight;
+        this.flying = flying;
     }
 
     public static SavedState capture(Player p) {
         PlayerInventory inv = p.getInventory();
         return new SavedState(p.getGameMode(), p.getLocation().clone(),
                 copy(inv.getStorageContents(), 36), copy(inv.getArmorContents(), 4), copy(inv.getExtraContents(), 1),
-                p.getLevel(), p.getExp(), p.isInvulnerable());
+                p.getLevel(), p.getExp(), p.isInvulnerable(), p.getAllowFlight(), p.isFlying());
     }
 
     /** Puts the player back exactly as captured (inventory, xp, mode, location). */
@@ -59,6 +64,19 @@ public final class SavedState {
         Location target = back;
         if (target.getWorld() == null) target = Bukkit.getWorlds().get(0).getSpawnLocation();
         p.teleport(target);
+        reapplyFlight(p);
+    }
+
+    /**
+     * Gives back the flight state the player had. Without this, players who could fly
+     * (creative, or a fly plugin) can end up floating without permission and get kicked.
+     */
+    public void reapplyFlight(Player p) {
+        boolean allow = allowFlight || mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR;
+        p.setFlying(false);
+        p.setAllowFlight(allow);
+        if (allow && flying) p.setFlying(true);
+        p.setFallDistance(0f);
     }
 
     public void write(File f) throws IOException {
@@ -76,6 +94,8 @@ public final class SavedState {
         y.set("level", level);
         y.set("exp", (double) exp);
         y.set("invulnerable", invulnerable);
+        y.set("allow-flight", allowFlight);
+        y.set("flying", flying);
         y.save(f);
     }
 
@@ -93,7 +113,8 @@ public final class SavedState {
                 (float) y.getDouble("yaw"), (float) y.getDouble("pitch"));
         return new SavedState(mode, back,
                 readItems(y, "storage", 36), readItems(y, "armor", 4), readItems(y, "extra", 1),
-                y.getInt("level"), (float) y.getDouble("exp"), y.getBoolean("invulnerable", false));
+                y.getInt("level"), (float) y.getDouble("exp"), y.getBoolean("invulnerable", false),
+                y.getBoolean("allow-flight", false), y.getBoolean("flying", false));
     }
 
     private static ItemStack[] readItems(YamlConfiguration y, String path, int size) {

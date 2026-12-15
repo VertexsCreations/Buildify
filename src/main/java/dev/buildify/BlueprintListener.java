@@ -24,6 +24,10 @@ public final class BlueprintListener implements Listener {
 
         e.setCancelled(true);
         Player p = e.getPlayer();
+        if (!p.hasPermission("buildify.paste")) {
+            Msg.error(p, "You don't have permission to use blueprints (buildify.paste).");
+            return;
+        }
         Blueprint bp = plugin.blueprints().fromItem(e.getItem());
         if (bp == null) {
             Msg.error(p, "This blueprint is no longer valid (already used or removed).");

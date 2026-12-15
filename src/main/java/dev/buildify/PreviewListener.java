@@ -77,7 +77,7 @@ public final class PreviewListener implements Listener {
         if (!previewing(p)) return;
         String msg = e.getMessage().toLowerCase(Locale.ROOT);
         if (msg.startsWith("/buildify") || msg.startsWith("/bfy")) return;
-        if (p.hasPermission("buildify.admin")) return;
+        if (p.hasPermission("buildify.bypass.preview-commands")) return;
         e.setCancelled(true);
         Msg.error(p, "Commands are disabled while previewing. Walk into the EXIT portal or use /buildify exit.");
     }

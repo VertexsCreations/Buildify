@@ -40,3 +40,19 @@ preview:
 measure:
   # How long a farm measurement runs (minutes, minimum 1)
   minutes: 10
+
+# Shop categories: name = icon shown in the category menu. Add, remove or rename freely.
+# Players pick one when selling: /buildify sell <price> <category> [name]
+categories:
+  farms: WHEAT
+  houses: OAK_DOOR
+  castles: STONE_BRICKS
+  redstone: REDSTONE
+  decoration: FLOWER_POT
+  other: CHEST
+
+outline:
+  # Create-style outline boxes (block displays) for the wand selection and the blueprint
+  # placement box. fill = translucent colored faces, thickness = edge bar size in blocks.
+  fill: true
+  thickness: 0.07

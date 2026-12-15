@@ -253,6 +253,8 @@ public final class PreviewManager {
         p.setExp(0f);
         p.setInvulnerable(true);
         p.setGameMode(GameMode.ADVENTURE);
+        p.setFlying(false);
+        p.setAllowFlight(false);
 
         // Platform first, then the build layer by layer.
         List<PasteJob.Op> ops = new ArrayList<>(PasteJob.platformOps(minX, minZ, maxX, maxZ, py));
@@ -325,6 +327,12 @@ public final class PreviewManager {
             try {
                 s.saved.apply(p);
                 stateFile(s.playerId).delete();
+                if (!instant && plugin.isEnabled()) {
+                    SavedState st = s.saved;
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (p.isOnline()) st.reapplyFlight(p);
+                    }, 2L);
+                }
             } catch (Exception ex) {
                 // The state file stays on disk, so the next join restores the player.
                 plugin.getLogger().log(Level.WARNING, "Could not restore " + p.getName(), ex);
@@ -427,6 +435,9 @@ public final class PreviewManager {
         try {
             st.apply(p);
             f.delete();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (p.isOnline()) st.reapplyFlight(p);
+            }, 2L);
             Msg.info(p, "You were restored after an interrupted preview.");
         } catch (Exception ex) {
             plugin.getLogger().log(Level.WARNING, "Could not restore " + p.getName(), ex);

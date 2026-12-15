@@ -2,7 +2,6 @@ package dev.buildify;
 
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -68,6 +67,20 @@ public final class SelectionManager {
         return item.getItemMeta().getPersistentDataContainer().has(wandKey, PersistentDataType.BYTE);
     }
 
+    public boolean hasWand(Player p) {
+        for (ItemStack it : p.getInventory().getContents()) {
+            if (isWand(it)) return true;
+        }
+        return false;
+    }
+
+    public void removeWands(Player p) {
+        ItemStack[] contents = p.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (isWand(contents[i])) p.getInventory().setItem(i, null);
+        }
+    }
+
     public Selection get(UUID id) {
         return selections.get(id);
     }
@@ -78,25 +91,42 @@ public final class SelectionManager {
 
     public void clear(UUID id) {
         selections.remove(id);
+        Player p = Bukkit.getPlayer(id);
+        if (p != null) plugin.outlines().hide(p, "selection");
     }
 
     public void startTask() {
-        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 10L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 5L);
     }
 
     private void tick() {
         for (Map.Entry<UUID, Selection> e : selections.entrySet()) {
             Player p = Bukkit.getPlayer(e.getKey());
-            Selection s = e.getValue();
-            if (p == null || s.worldId == null || !p.getWorld().getUID().equals(s.worldId)) continue;
-            if (s.complete()) {
-                ParticleBox.draw(p, s.minX(), s.minY(), s.minZ(), s.maxX() + 1, s.maxY() + 1, s.maxZ() + 1,
-                        Color.AQUA);
-            } else if (s.has1) {
-                ParticleBox.draw(p, s.x1, s.y1, s.z1, s.x1 + 1, s.y1 + 1, s.z1 + 1, Color.YELLOW);
-            } else if (s.has2) {
-                ParticleBox.draw(p, s.x2, s.y2, s.z2, s.x2 + 1, s.y2 + 1, s.z2 + 1, Color.YELLOW);
-            }
+            if (p != null) draw(p, e.getValue());
+        }
+    }
+
+    /** Shows the player's selection as an outline (blue box, or a yellow marker for one corner). */
+    public void draw(Player p, Selection s) {
+        if (s.worldId == null || !p.getWorld().getUID().equals(s.worldId)) {
+            plugin.outlines().hide(p, "selection");
+            return;
+        }
+        if (s.complete()) {
+            int dx = s.maxX() - s.minX() + 1;
+            int dy = s.maxY() - s.minY() + 1;
+            int dz = s.maxZ() - s.minZ() + 1;
+            plugin.outlines().show(p, "selection", p.getWorld(), s.minX(), s.minY(), s.minZ(),
+                    s.maxX() + 1, s.maxY() + 1, s.maxZ() + 1, OutlineManager.Tint.BLUE,
+                    dx + " x " + dy + " x " + dz);
+        } else if (s.has1) {
+            plugin.outlines().show(p, "selection", p.getWorld(), s.x1, s.y1, s.z1,
+                    s.x1 + 1, s.y1 + 1, s.z1 + 1, OutlineManager.Tint.YELLOW, "Corner 1");
+        } else if (s.has2) {
+            plugin.outlines().show(p, "selection", p.getWorld(), s.x2, s.y2, s.z2,
+                    s.x2 + 1, s.y2 + 1, s.z2 + 1, OutlineManager.Tint.YELLOW, "Corner 2");
+        } else {
+            plugin.outlines().hide(p, "selection");
         }
     }
 }

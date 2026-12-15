@@ -16,6 +16,7 @@ public final class BuildifyPlugin extends JavaPlugin {
     private PasteManager pastes;
     private PreviewManager previews;
     private RateManager rates;
+    private OutlineManager outlines;
     private EconomyHook economy;
 
     @Override
@@ -26,6 +27,7 @@ public final class BuildifyPlugin extends JavaPlugin {
         storage = new BuildStorage(new File(getDataFolder(), "builds"), getLogger());
         shop = new ShopManager(this);
         blueprints = new BlueprintManager(this);
+        outlines = new OutlineManager(this);
         selections = new SelectionManager(this);
         pastes = new PasteManager(this);
         previews = new PreviewManager(this);
@@ -33,6 +35,7 @@ public final class BuildifyPlugin extends JavaPlugin {
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(new GuiListener(), this);
+        pm.registerEvents(outlines, this);
         pm.registerEvents(new WandListener(this), this);
         pm.registerEvents(new BlueprintListener(this), this);
         pm.registerEvents(new PreviewListener(this), this);
@@ -58,6 +61,7 @@ public final class BuildifyPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (outlines != null) outlines.removeAll();
         if (previews != null) previews.shutdown();
         if (pastes != null) pastes.finishAll();
         if (rates != null) rates.cancelAll();
@@ -93,4 +97,5 @@ public final class BuildifyPlugin extends JavaPlugin {
     public PasteManager pastes() { return pastes; }
     public PreviewManager previews() { return previews; }
     public RateManager rates() { return rates; }
+    public OutlineManager outlines() { return outlines; }
 }

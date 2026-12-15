@@ -3,7 +3,6 @@ package dev.buildify;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -50,15 +49,19 @@ public final class PasteManager {
             Blueprint bp = plugin.blueprints().fromItem(p.getInventory().getItemInMainHand());
             if (bp == null) {
                 targets.remove(p.getUniqueId());
+                plugin.outlines().hide(p, "blueprint");
                 continue;
             }
             Target t = compute(p, bp);
             if (t == null) {
+                plugin.outlines().hide(p, "blueprint");
                 p.sendActionBar(Component.text("Look at a block to aim the blueprint", NamedTextColor.GRAY));
                 continue;
             }
-            ParticleBox.draw(p, t.ox(), t.oy(), t.oz(), t.ox() + t.sx(), t.oy() + t.sy(), t.oz() + t.sz(),
-                    t.free() ? Color.LIME : Color.RED);
+            plugin.outlines().show(p, "blueprint", t.world(), t.ox(), t.oy(), t.oz(),
+                    t.ox() + t.sx(), t.oy() + t.sy(), t.oz() + t.sz(),
+                    t.free() ? OutlineManager.Tint.GREEN : OutlineManager.Tint.RED,
+                    t.sx() + " x " + t.sy() + " x " + t.sz());
             if (!t.free()) {
                 p.sendActionBar(Component.text(t.problem(), NamedTextColor.RED));
             } else {
@@ -168,6 +171,7 @@ public final class PasteManager {
         // The blueprint is used up before the first block is placed.
         plugin.blueprints().delete(bp.id);
         targets.remove(p.getUniqueId());
+        plugin.outlines().hide(p, "blueprint");
 
         int perTick = plugin.getConfig().getInt("paste.blocks-per-tick", 400);
         PasteJob job = new PasteJob(w, PasteJob.buildOps(build, ox, oy, oz), perTick,
